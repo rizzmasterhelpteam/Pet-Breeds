@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐾 Pet Breeds Pro - Ultimate Guide to Dogs & Cats</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .api-status {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 15px auto;
+            display: inline-block;
+            font-size: 0.9em;
+        }
+
+        .api-status.online {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .api-status.offline {
+            background: rgba(255, 152, 0, 0.3);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-navigation {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .pet-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .pet-btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .pet-btn.dogs {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .pet-btn.cats {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .pet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .pet-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .search-filter-container {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: border 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-chip {
+            padding: 8px 20px;
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .filter-chip:hover {
+            background: #e0e0e0;
+        }
+
+        .filter-chip.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .sort-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .breed-selector {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 12px 20px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .action-btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .random-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .compare-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .quiz-btn {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .breed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .breed-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+            animation: cardAppear 0.5s ease;
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .breed-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .breed-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .breed-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .breed-card-content {
+            padding: 15px;
+        }
+
+        .breed-card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .breed-card-origin {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .breed-card-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .breed-card-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .mini-tag {
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.2) rotate(10deg);
+            background: white;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .breed-display {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease;
+        }
+
+        .breed-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .breed-header h2 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .breed-origin {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .breed-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-icon-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-icon-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .favorite-btn-large {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .favorite-btn-large:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .breed-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .breed-images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .breed-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .breed-image:hover {
+            transform: scale(1.05);
+        }
+
+        .breed-image.main {
+            grid-column: 1 / -1;
+            height: 350px;
+        }
+
+        .breed-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .info-section:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section p {
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .care-guide {
+            display: grid;
+            gap: 15px;
+        }
+
+        .care-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .care-item-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .characteristics {
+            display: grid;
+            gap: 10px;
+        }
+
+        .characteristic-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .characteristic-label {
+            min-width: 120px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .bar-container {
+            flex: 1;
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+            animation: tagPop 0.4s ease;
+        }
+
+        @keyframes tagPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .matcher-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .matcher-question {
+            margin-bottom: 30px;
+        }
+
+        .matcher-question h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .matcher-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .matcher-option {
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .matcher-option:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .matcher-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .matcher-results {
+            margin-top: 30px;
+        }
+
+        .match-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .match-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .match-score {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .comparison-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .comparison-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .comparison-result {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .compare-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .compare-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .quiz-question {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .quiz-option {
+            padding: 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+
+        .quiz-option:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateX(10px);
+        }
+
+        .quiz-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .share-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .share-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .share-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .share-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .share-btn.facebook { background: #1877f2; color: white; }
+        .share-btn.twitter { background: #1da1f2; color: white; }
+        .share-btn.pinterest { background: #e60023; color: white; }
+        .share-btn.copy { background: #667eea; color: white; }
+
+        .share-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: slideInRight 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .breed-content {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-result {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-selectors {
+                grid-template-columns: 1fr;
+            }
+
+            .pet-selector {
+                flex-direction: column;
+            }
+
+            .breed-selector {
+                flex-direction: column;
+            }
+
+            select {
+                width: 100%;
+            }
+
+            .share-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .breed-images {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐾 Pet Breeds Pro</h1>
+            <p class="subtitle">Ultimate Guide to Finding Your Perfect Pet Companion</p>
+            <div id="apiStatus" class="api-status">🔄 Connecting to APIs...</div>
+            
+            <div class="stats-bar">
+                <div class="stat-card" title="Total breeds in database">
+                    <div class="stat-number" id="totalBreeds">0</div>
+                    <div class="stat-label">Breeds</div>
+                </div>
+                <div class="stat-card" title="Your favorite breeds">
+                    <div class="stat-number" id="favCount">0</div>
+                    <div class="stat-label">Favorites</div>
+                </div>
+                <div class="stat-card" title="Breeds you've explored">
+                    <div class="stat-number" id="viewCount">0</div>
+                    <div class="stat-label">Explored</div>
+                </div>
+                <div class="stat-card" title="Your quiz high score">
+                    <div class="stat-number" id="highScore">0%</div>
+                    <div class="stat-label">Best Score</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="switchTab('browse')">🔍 Browse</button>
+                <button class="tab-btn" onclick="switchTab('matcher')">💡 Find My Match</button>
+                <button class="tab-btn" onclick="switchTab('compare')">⚖️ Compare</button>
+                <button class="tab-btn" onclick="switchTab('favorites')">❤️ Favorites</button>
+                <button class="tab-btn" onclick="switchTab('quiz')">🎯 Quiz</button>
+            </div>
+
+            <div id="browseTab">
+                <div class="pet-selector">
+                    <button class="pet-btn dogs active" onclick="switchPet('dogs')">
+                        🐕 Dogs
+                    </button>
+                    <button class="pet-btn cats" onclick="switchPet('cats')">
+                        🐈 Cats
+                    </button>
+                </div>
+
+                <div class="search-filter-container">
+                    <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search breeds by name, origin, or temperament..." oninput="searchBreeds()">
+                    
+                    <div class="filter-chips">
+                        <div class="filter-chip" data-filter="energy-high" onclick="toggleFilter(this)">⚡ High Energy</div>
+                        <div class="filter-chip" data-filter="energy-low" onclick="toggleFilter(this)">😴 Low Energy</div>
+                        <div class="filter-chip" data-filter="size-large" onclick="toggleFilter(this)">🦁 Large</div>
+                        <div class="filter-chip" data-filter="size-small" onclick="toggleFilter(this)">🐁 Small</div>
+                        <div class="filter-chip" data-filter="friendly" onclick="toggleFilter(this)">🤗 Family Friendly</div>
+                    </div>
+
+                    <div class="sort-container">
+                        <label style="font-weight: 600; color: #666;">Sort by:</label>
+                        <select id="sortSelect" onchange="sortBreeds()">
+                            <option value="name">Name (A-Z)</option>
+                            <option value="popularity">Most Popular</option>
+                            <option value="energy">Energy Level</option>
+                            <option value="origin">Origin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="breed-selector">
+                    <select id="breedSelect" onchange="loadBreed()">
+                        <option value="">Select a breed...</option>
+                    </select>
+                    <button class="action-btn random-btn" onclick="loadRandomBreed()">
+                        🎲 Random Breed
+                    </button>
+                </div>
+            </div>
+
+            <div id="matcherTab" class="hidden"></div>
+            <div id="compareTab" class="hidden"></div>
+        </div>
+
+        <div id="breedGrid" class="breed-grid"></div>
+        <div id="breedDisplay"></div>
+        <div id="comparisonDisplay"></div>
+        <div id="quizDisplay"></div>
+    </div>
+
+    <script>
+        // ==================== API CONFIGURATION ====================
+        // Add your FREE API keys here (no credit card required!)
+        // Get them from:
+        // - TheDogAPI: https://thedogapi.com/signup
+        // - TheCatAPI: https://thecatapi.com/signup  
+        // - Unsplash: https://unsplash.com/developers
+        
+        const API_CONFIG = {
+            DOG_API_KEY: '', // Optional - works without key
+            CAT_API_KEY: '', // Optional - works without key
+            UNSPLASH_ACCESS_KEY: '', // Optional - for additional images
+            
+            // API endpoints
+            DOG_API_BASE: 'https://api.thedogapi.com/v1',
+            CAT_API_BASE: 'https://api.thecatapi.com/v1',
+            UNSPLASH_BASE: 'https://api.unsplash.com'
+        };
+
+        // ==================== GLOBAL STATE ====================
+        let currentPet = 'dogs';
+        let allBreeds = [];
+        let currentBreed = null;
+        let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        let viewedBreeds = new Set(JSON.parse(localStorage.getItem('viewedBreeds') || '[]'));
+        let highScore = parseInt(localStorage.getItem('highScore') || '0');
+        let currentTab = 'browse';
+        let activeFilters = [];
+        let matcherAnswers = {};
+        let apiOnline = false;
+        let breedImagesCache = {};
+
+        // ==================== API FUNCTIONS ====================
+        
+        async function initializeAPIs() {
+            try {
+                // Try to fetch from APIs
+                const [dogsResponse, catsResponse] = await Promise.all([
+                    fetchDogBreeds(),
+                    fetchCatBreeds()
+                ]);
+
+                if (dogsResponse && catsResponse) {
+                    apiOnline = true;
+                    updateAPIStatus('online', '✅ Live APIs Connected');
+                    showToast('🌐 Connected to live breed data!');
+                } else {
+                    throw new Error('API fetch failed');
+                }
+            } catch (error) {
+                console.log('APIs unavailable, using embedded data');
+                apiOnline = false;
+                updateAPIStatus('offline', '📦 Using Offline Data');
+                // Fallback data will be used automatically
+            }
+        }
+
+        async function fetchDogBreeds() {
+            try {
+                const headers = API_CONFIG.DOG_API_KEY 
+                    ? { 'x-api-key': API_CONFIG.DOG_API_KEY }
+                    : {};
+                
+                const response = await fetch(`${API_CONFIG.DOG_API_BASE}/breeds`, { headers });
+                
+                if (!response.ok) throw new Error('Dog API failed');
+                
+                const breeds = await response.json();
+                
+                // Transform API data to our format
+                return breeds.map(breed => ({
+                    id: breed.id,
+                    name: breed.name,
+                    bred_for: breed.bred_for || 'Companion',
+                    breed_group: breed.breed_group || 'Mixed',
+                    life_span: breed.life_span || '10-13 years',
+                    temperament: breed.temperament || 'Friendly, Loyal',
+                    origin: breed.origin || 'Unknown',
+                    weight: breed.weight || { imperial: '20-50', metric: '9-23' },
+                    height: breed.height || { imperial: '10-20', metric: '25-51' },
+                    description: `The ${breed.name} is a wonderful breed known for being ${breed.temperament?.split(',')[0]?.toLowerCase() || 'friendly'}. ${breed.bred_for ? 'Originally bred for ' + breed.bred_for.toLowerCase() + '.' : ''}`,
+                    energy: estimateEnergy(breed.temperament),
+                    trainability: 4,
+                    grooming: 3,
+                    size: estimateSize(breed.weight),
+                    familyFriendly: 4,
+                    exerciseNeeds: getExerciseNeeds(breed.bred_for),
+                    groomingNeeds: 'Moderate - Regular brushing',
+                    healthIssues: 'Consult veterinarian for breed-specific concerns',
+                    diet: 'Quality dog food appropriate for size and age',
+                    popularity: Math.floor(Math.random() * 5) + 5,
+                    image: breed.image?.url || `https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=800`,
+                    reference_image_id: breed.reference_image_id
+                }));
+            } catch (error) {
+                console.error('Dog API error:', error);
+                return null;
+            }
+        }
+
+        async function fetchCatBreeds() {
+            try {
+                const headers = API_CONFIG.CAT_API_KEY 
+                    ? { 'x-api-key': API_CONFIG.CAT_API_KEY }
+                    : {};
+                
+                const response = await fetch(`${API_CONFIG.CAT_API_BASE}/breeds`, { headers });
+                
+                if (!response.ok) throw new Error('Cat API failed');
+                
+                const breeds = await response.json();
+                
+                // Transform API data to our format
+                return breeds.map(breed => ({
+                    id: 'cat-' + breed.id,
+                    name: breed.name,
+                    origin: breed.origin || 'Unknown',
+                    life_span: breed.life_span || '12-15 years',
+                    temperament: breed.temperament || 'Friendly, Playful',
+                    description: breed.description || `The ${breed.name} is a wonderful cat breed.`,
+                    affection_level: breed.affection_level || 3,
+                    energy_level: breed.energy_level || 3,
+                    intelligence: breed.intelligence || 3,
+                    child_friendly: breed.child_friendly || 3,
+                    weight: breed.weight || { imperial: '8-12', metric: '4-5' },
+                    size: estimateSize(breed.weight),
+                    familyFriendly: breed.child_friendly || 4,
+                    exerciseNeeds: 'Moderate - Daily playtime',
+                    groomingNeeds: getGroomingNeeds(breed.grooming),
+                    healthIssues: 'Regular vet checkups recommended',
+                    diet: 'Quality cat food appropriate for age and size',
+                    popularity: Math.floor(Math.random() * 5) + 5,
+                    image: breed.image?.url || `https://images.unsplash.com/photo-1574158622682-e40e69881006?w=800`,
+                    reference_image_id: breed.reference_image_id
+                }));
+            } catch (error) {
+                console.error('Cat API error:', error);
+                return null;
+            }
+        }
+
+        async function fetchBreedImages(breedId, isPet) {
+            // Check cache first
+            const cacheKey = `${isPet}-${breedId}`;
+            if (breedImagesCache[cacheKey]) {
+                return breedImagesCache[cacheKey];
+            }
+
+            try {
+                const apiBase = isPet === 'dogs' ? API_CONFIG.DOG_API_BASE : API_CONFIG.CAT_API_BASE;
+                const apiKey = isPet === 'dogs' ? API_CONFIG.DOG_API_KEY : API_CONFIG.CAT_API_KEY;
+                const headers = apiKey ? { 'x-api-key': apiKey } : {};
+                
+                const response = await fetch(
+                    `${apiBase}/images/search?breed_ids=${breedId}&limit=6`,
+                    { headers }
+                );
+                
+                if (!response.ok) throw new Error('Image fetch failed');
+                
+                const images = await response.json();
+                const imageUrls = images.map(img => img.url);
+                
+                // Cache the results
+                breedImagesCache[cacheKey] = imageUrls;
+                
+                return imageUrls;
+            } catch (error) {
+                console.error('Image fetch error:', error);
+                return [];
+            }
+        }
+
+        // Helper functions for API data transformation
+        function estimateEnergy(temperament) {
+            if (!temperament) return 3;
+            const lowerTemp = temperament.toLowerCase();
+            if (lowerTemp.includes('energetic') || lowerTemp.includes('active') || lowerTemp.includes('playful')) return 5;
+            if (lowerTemp.includes('calm') || lowerTemp.includes('docile') || lowerTemp.includes('quiet')) return 2;
+            return 3;
+        }
+
+        function estimateSize(weight) {
+            if (!weight || !weight.imperial) return 'medium';
+            const avgWeight = parseInt(weight.imperial.split('-')[0]) || 20;
+            if (avgWeight < 20) return 'small';
+            if (avgWeight > 50) return 'large';
+            return 'medium';
+        }
+
+        function getExerciseNeeds(bredFor) {
+            if (!bredFor) return 'Moderate - 1 hour daily';
+            const lower = bredFor.toLowerCase();
+            if (lower.includes('hunting') || lower.includes('herding') || lower.includes('working')) {
+                return 'High - 2+ hours daily';
+            }
+            if (lower.includes('lap') || lower.includes('companion')) {
+                return 'Low - 30 minutes daily';
+            }
+            return 'Moderate - 1 hour daily';
+        }
+
+        function getGroomingNeeds(groomingLevel) {
+            if (!groomingLevel) return 'Moderate - Weekly brushing';
+            if (groomingLevel >= 4) return 'High - Daily brushing required';
+            if (groomingLevel <= 2) return 'Low - Minimal grooming';
+            return 'Moderate - Weekly brushing';
+        }
+
+        function updateAPIStatus(status, message) {
+            const statusEl = document.getElementById('apiStatus');
+            statusEl.textContent = message;
+            statusEl.className = `api-status ${status}`;
+        }
+
+        // ==================== FALLBACK DATA ====================
+        const fallbackDogBreeds = [
+            {
+                id: 1,
+                name: "Golden Retriever",
+                bred_for: "Retrieving",
+                breed_group: "Sporting",
+                life_span: "10 - 12 years",
+                temperament: "Intelligent, Friendly, Reliable, Trustworthy, Kind, Confident",
+                origin: "Scotland",
+                weight: { imperial: "55 - 75", metric: "25 - 34" },
+                description: "The Golden Retriever is a large-sized breed of dog bred as gun dogs to retrieve shot waterfowl during hunting and shooting parties. They are friendly, intelligent, and devoted.",
+                energy: 5,
+                trainability: 5,
+                grooming: 4,
+                size: "large",
+                familyFriendly: 5,
+                exerciseNeeds: "High - 2+ hours daily",
+                groomingNeeds: "Moderate - Brush 2-3 times weekly",
+                healthIssues: "Hip dysplasia, cancer",
+                diet: "High-quality dog food, 3-4 cups daily",
+                popularity: 10,
+                image: "https://images.unsplash.com/photo-1633722715463-d30f4f325e24?w=800"
+            },
+            {
+                id: 2,
+                name: "German Shepherd",
+                bred_for: "Herding, Guard dog",
+                breed_group: "Herding",
+                life_span: "9 - 13 years",
+                temperament: "Alert, Loyal, Obedient, Curious, Confident, Intelligent",
+                origin: "Germany",
+                weight: { imperial: "50 - 90", metric: "23 - 41" },
+                description: "German Shepherds are working dogs developed originally for herding sheep. They are now often used in many working roles.",
+                energy: 5,
+                trainability: 5,
+                grooming: 4,
+                size: "large",
+                familyFriendly: 4,
+                exerciseNeeds: "High - 2+ hours daily",
+                groomingNeeds: "Moderate - Brush 2-3 times weekly",
+                healthIssues: "Hip/elbow dysplasia",
+                diet: "High-protein food, 3-4 cups daily",
+                popularity: 9,
+                image: "https://images.unsplash.com/photo-1568572933382-74d440642117?w=800"
+            },
+            {
+                id: 3,
+                name: "Labrador Retriever",
+                bred_for: "Water retrieving",
+                breed_group: "Sporting",
+                life_span: "10 - 13 years",
+                temperament: "Outgoing, Even Tempered, Intelligent, Kind, Agile",
+                origin: "Canada",
+                weight: { imperial: "55 - 80", metric: "25 - 36" },
+                description: "The Labrador Retriever is one of the most popular dog breeds. They are friendly, outgoing, and active companions.",
+                energy: 5,
+                trainability: 5,
+                grooming: 3,
+                size: "large",
+                familyFriendly: 5,
+                exerciseNeeds: "High - 2+ hours daily",
+                groomingNeeds: "Low - Weekly brushing",
+                healthIssues: "Obesity, hip dysplasia",
+                diet: "Quality food, 2.5-3 cups daily",
+                popularity: 10,
+                image: "https://images.unsplash.com/photo-1579168765467-3b235f938439?w=800"
+            },
+            {
+                id: 4,
+                name: "French Bulldog",
+                bred_for: "Lapdog",
+                breed_group: "Non-Sporting",
+                life_span: "10 - 12 years",
+                temperament: "Playful, Affectionate, Keen, Sociable, Lively",
+                origin: "France",
+                weight: { imperial: "16 - 28", metric: "7 - 13" },
+                description: "The French Bulldog is a small breed of domestic dog. They are stocky, compact dogs with a friendly temperament.",
+                energy: 3,
+                trainability: 3,
+                grooming: 2,
+                size: "small",
+                familyFriendly: 5,
+                exerciseNeeds: "Moderate - 30-60 min daily",
+                groomingNeeds: "Low - Weekly wipe down",
+                healthIssues: "Breathing problems, spine issues",
+                diet: "Small breed food, 1-2 cups daily",
+                popularity: 9,
+                image: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=800"
+            },
+            {
+                id: 5,
+                name: "Beagle",
+                bred_for: "Hunting",
+                breed_group: "Hound",
+                life_span: "12 - 15 years",
+                temperament: "Amiable, Even Tempered, Gentle, Intelligent",
+                origin: "England",
+                weight: { imperial: "20 - 30", metric: "9 - 14" },
+                description: "The Beagle is a breed of small hound. They are great with children and known for their gentle nature.",
+                energy: 4,
+                trainability: 3,
+                grooming: 2,
+                size: "small",
+                familyFriendly: 5,
+                exerciseNeeds: "Moderate - 1-2 hours daily",
+                groomingNeeds: "Low - Weekly brushing",
+                healthIssues: "Epilepsy, hypothyroidism",
+                diet: "Quality food, 1-2 cups daily",
+                popularity: 7,
+                image: "https://images.unsplash.com/photo-1505628346881-b72b27e84530?w=800"
+            }
+        ];
+
+        const fallbackCatBreeds = [
+            {
+                id: 'cat-1',
+                name: "Persian",
+                origin: "Iran",
+                life_span: "12 - 17 years",
+                temperament: "Affectionate, Loyal, Docile, Quiet, Gentle",
+                description: "The Persian cat is a long-haired breed characterized by its round face and short muzzle.",
+                affection_level: 5,
+                energy_level: 2,
+                intelligence: 3,
+                child_friendly: 4,
+                weight: { imperial: "7 - 12", metric: "3 - 5" },
+                size: "medium",
+                familyFriendly: 4,
+                exerciseNeeds: "Low - Play sessions daily",
+                groomingNeeds: "Very High - Daily brushing required",
+                healthIssues: "Breathing, kidney disease",
+                diet: "Quality cat food, 1/2-3/4 cup daily",
+                popularity: 8,
+                image: "https://images.unsplash.com/photo-1595433707802-6b2626ef1c91?w=800"
+            },
+            {
+                id: 'cat-2',
+                name: "Maine Coon",
+                origin: "United States",
+                life_span: "12 - 15 years",
+                temperament: "Adaptable, Intelligent, Gentle, Playful",
+                description: "The Maine Coon is one of the largest domesticated cat breeds known as gentle giants.",
+                affection_level: 5,
+                energy_level: 3,
+                intelligence: 5,
+                child_friendly: 5,
+                weight: { imperial: "8 - 18", metric: "4 - 8" },
+                size: "large",
+                familyFriendly: 5,
+                exerciseNeeds: "Moderate - Active playtime",
+                groomingNeeds: "Moderate - 2-3 times weekly",
+                healthIssues: "Hip dysplasia, heart disease",
+                diet: "Quality food, 1-1.5 cups daily",
+                popularity: 9,
+                image: "https://images.unsplash.com/photo-1501265976867-de12a8bde6a4?w=800"
+            },
+            {
+                id: 'cat-3',
+                name: "Siamese",
+                origin: "Thailand",
+                life_span: "12 - 15 years",
+                temperament: "Affectionate, Intelligent, Active, Social, Vocal",
+                description: "The Siamese cat is extremely vocal and will talk to their owners frequently.",
+                affection_level: 5,
+                energy_level: 5,
+                intelligence: 5,
+                child_friendly: 4,
+                weight: { imperial: "8 - 12", metric: "4 - 5" },
+                size: "medium",
+                familyFriendly: 4,
+                exerciseNeeds: "High - Very active",
+                groomingNeeds: "Low - Weekly brushing",
+                healthIssues: "Dental issues, asthma",
+                diet: "Quality food, 1/2-3/4 cup daily",
+                popularity: 7,
+                image: "https://images.unsplash.com/photo-1513245543132-31f507417b26?w=800"
+            },
+            {
+                id: 'cat-4',
+                name: "Bengal",
+                origin: "United States",
+                life_span: "12 - 16 years",
+                temperament: "Alert, Intelligent, Active, Playful",
+                description: "Bengal cats have a wild appearance with beautiful spotted coats.",
+                affection_level: 4,
+                energy_level: 5,
+                intelligence: 5,
+                child_friendly: 4,
+                weight: { imperial: "8 - 15", metric: "4 - 7" },
+                size: "medium",
+                familyFriendly: 4,
+                exerciseNeeds: "Very High - Needs stimulation",
+                groomingNeeds: "Low - Weekly brushing",
+                healthIssues: "Heart disease, eye problems",
+                diet: "High-protein food, 3/4-1 cup daily",
+                popularity: 6,
+                image: "https://images.unsplash.com/photo-1583795128727-6ec3642408f8?w=800"
+            },
+            {
+                id: 'cat-5',
+                name: "Ragdoll",
+                origin: "United States",
+                life_span: "12 - 17 years",
+                temperament: "Affectionate, Friendly, Gentle, Docile",
+                description: "Ragdoll cats are known for their docile temperament and tendency to go limp when picked up.",
+                affection_level: 5,
+                energy_level: 2,
+                intelligence: 3,
+                child_friendly: 5,
+                weight: { imperial: "10 - 20", metric: "5 - 9" },
+                size: "large",
+                familyFriendly: 5,
+                exerciseNeeds: "Low - Gentle play",
+                groomingNeeds: "Moderate - 2-3 times weekly",
+                healthIssues: "Heart disease, kidney issues",
+                diet: "Quality food, 3/4-1.5 cups daily",
+                popularity: 9,
+                image: "https://images.unsplash.com/photo-1560114928-40f1f1eb26a0?w=800"
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: "Which dog breed was originally bred for retrieving waterfowl?",
+                options: ["German Shepherd", "Golden Retriever", "Beagle", "Bulldog"],
+                correct: 1,
+                breed: "Golden Retriever"
+            },
+            {
+                question: "Which cat breed is known for being hairless?",
+                options: ["Persian", "Maine Coon", "Sphynx", "Siamese"],
+                correct: 2,
+                breed: "Sphynx"
+            },
+            {
+                question: "Which breed is known as a 'gentle giant'?",
+                options: ["Maine Coon", "Persian", "Russian Blue", "Siamese"],
+                correct: 0,
+                breed: "Maine Coon"
+            },
+            {
+                question: "Which dog breed was originally used for sled pulling?",
+                options: ["Beagle", "Bulldog", "Siberian Husky", "Poodle"],
+                correct: 2,
+                breed: "Siberian Husky"
+            },
+            {
+                question: "Which cat has folded ears?",
+                options: ["British Shorthair", "Scottish Fold", "Ragdoll", "Bengal"],
+                correct: 1,
+                breed: "Scottish Fold"
+            }
+        ];
+
+        let currentQuizQuestion = 0;
+        let quizScore = 0;
+        let dogBreeds = [];
+        let catBreeds = [];
+
+        // ==================== INITIALIZATION ====================
+        
+        async function init() {
+            showToast('🚀 Loading Pet Breeds Pro...');
+            
+            // Try to load from APIs first
+            await initializeAPIs();
+            
+            // Load breeds (from API or fallback)
+            if (apiOnline) {
+                const [dogs, cats] = await Promise.all([
+                    fetchDogBreeds(),
+                    fetchCatBreeds()
+                ]);
+                
+                if (dogs && cats) {
+                    dogBreeds = dogs;
+                    catBreeds = cats;
+                } else {
+                    // Fallback
+                    dogBreeds = fallbackDogBreeds;
+                    catBreeds = fallbackCatBreeds;
+                }
+            } else {
+                dogBreeds = fallbackDogBreeds;
+                catBreeds = fallbackCatBreeds;
+            }
+            
+            // Update stats
+            document.getElementById('totalBreeds').textContent = dogBreeds.length + catBreeds.length;
+            
+            // Initialize UI
+            loadBreeds();
+            showBreedGrid();
+            updateStats();
+            
+            // Auto-show first breed
+            setTimeout(() => {
+                if (allBreeds.length > 0) {
+                    document.getElementById('breedSelect').value = 0;
+                    loadBreed();
+                }
+            }, 500);
+        }
+
+        // ==================== REST OF THE APP CODE ====================
+        // (All the existing functions from the previous version remain the same)
+        // switchTab, switchPet, loadBreeds, showBreedGrid, etc...
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('browseTab').classList.add('hidden');
+            document.getElementById('matcherTab').classList.add('hidden');
+            document.getElementById('compareTab').classList.add('hidden');
+            document.getElementById('breedGrid').classList.add('hidden');
+            document.getElementById('breedDisplay').innerHTML = '';
+            document.getElementById('comparisonDisplay').innerHTML = '';
+            document.getElementById('quizDisplay').innerHTML = '';
+
+            if (tab === 'browse') {
+                document.getElementById('browseTab').classList.remove('hidden');
+                showBreedGrid();
+            } else if (tab === 'matcher') {
+                document.getElementById('matcherTab').classList.remove('hidden');
+                showMatcher();
+            } else if (tab === 'compare') {
+                document.getElementById('compareTab').classList.remove('hidden');
+                showCompareTool();
+            } else if (tab === 'favorites') {
+                showFavorites();
+            } else if (tab === 'quiz') {
+                startQuiz();
+            }
+        }
+
+        function switchPet(pet) {
+            currentPet = pet;
+            document.querySelectorAll('.pet-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.pet-btn.${pet}`).classList.add('active');
+            
+            activeFilters = [];
+            document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+            
+            loadBreeds();
+            showBreedGrid();
+        }
+
+        function loadBreeds() {
+            const select = document.getElementById('breedSelect');
+            allBreeds = currentPet === 'dogs' ? dogBreeds : catBreeds;
+
+            select.innerHTML = '<option value="">Select a breed...</option>';
+            allBreeds.forEach((breed, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = breed.name;
+                select.appendChild(option);
+            });
+        }
+
+        function toggleFilter(element) {
+            element.classList.toggle('active');
+            const filter = element.dataset.filter;
+            const index = activeFilters.indexOf(filter);
+            
+            if (index > -1) {
+                activeFilters.splice(index, 1);
+            } else {
+                activeFilters.push(filter);
+            }
+            
+            showBreedGrid();
+        }
+
+        function applyFilters(breeds) {
+            if (activeFilters.length === 0) return breeds;
+            
+            return breeds.filter(breed => {
+                return activeFilters.every(filter => {
+                    if (filter === 'energy-high') return (breed.energy || breed.energy_level || 0) >= 4;
+                    if (filter === 'energy-low') return (breed.energy || breed.energy_level || 0) <= 2;
+                    if (filter === 'size-large') return breed.size === 'large';
+                    if (filter === 'size-small') return breed.size === 'small';
+                    if (filter === 'friendly') return breed.familyFriendly >= 4;
+                    return true;
+                });
+            });
+        }
+
+        function sortBreeds() {
+            showBreedGrid();
+        }
+
+        function showBreedGrid() {
+            const grid = document.getElementById('breedGrid');
+            grid.classList.remove('hidden');
+            let breeds = currentPet === 'dogs' ? [...dogBreeds] : [...catBreeds];
+            
+            breeds = applyFilters(breeds);
+            
+            const sortBy = document.getElementById('sortSelect').value;
+            if (sortBy === 'name') {
+                breeds.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (sortBy === 'popularity') {
+                breeds.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+            } else if (sortBy === 'energy') {
+                breeds.sort((a, b) => (b.energy || b.energy_level || 0) - (a.energy || a.energy_level || 0));
+            } else if (sortBy === 'origin') {
+                breeds.sort((a, b) => a.origin.localeCompare(b.origin));
+            }
+            
+            if (breeds.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: white; background: rgba(255,255,255,0.1); border-radius: 15px;">No breeds match your filters. Try adjusting your criteria!</div>';
+                return;
+            }
+            
+            grid.innerHTML = breeds.map((breed) => {
+                const origBreeds = currentPet === 'dogs' ? dogBreeds : catBreeds;
+                const index = origBreeds.indexOf(breed);
+                const isFavorite = favorites.includes(breed.id);
+                const tags = breed.temperament.split(',').slice(0, 2);
+                
+                return `
+                    <div class="breed-card" onclick="selectBreedFromGrid(${index})" style="animation-delay: ${Math.random() * 0.3}s">
+                        <img src="${breed.image}" alt="${breed.name}" loading="lazy">
+                        <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite(${typeof breed.id === 'string' ? "'" + breed.id + "'" : breed.id})">
+                            ${isFavorite ? '❤️' : '🤍'}
+                        </button>
+                        <div class="breed-card-content">
+                            <div class="breed-card-title">${breed.name}</div>
+                            <div class="breed-card-origin">📍 ${breed.origin}</div>
+                            <div class="breed-card-stats">
+                                <span>⚡ ${breed.energy || breed.energy_level}/5</span>
+                                <span>💰 ${breed.popularity || 5}/10</span>
+                            </div>
+                            <div class="breed-card-tags">
+                                ${tags.map(tag => `<span class="mini-tag">${tag.trim()}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectBreedFromGrid(index) {
+            document.getElementById('breedSelect').value = index;
+            currentBreed = allBreeds[index];
+            displayBreed(currentBreed);
+            document.getElementById('breedGrid').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function searchBreeds() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            let breeds = currentPet === 'dogs' ? [...dogBreeds] : [...catBreeds];
+            
+            breeds = breeds.filter(breed => 
+                breed.name.toLowerCase().includes(searchTerm) ||
+                breed.origin.toLowerCase().includes(searchTerm) ||
+                breed.temperament.toLowerCase().includes(searchTerm) ||
+                (breed.bred_for && breed.bred_for.toLowerCase().includes(searchTerm))
+            );
+
+            breeds = applyFilters(breeds);
+            
+            const grid = document.getElementById('breedGrid');
+            grid.classList.remove('hidden');
+            
+            if (breeds.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: white; background: rgba(255,255,255,0.1); border-radius: 15px;">No breeds found matching your search. Try different keywords!</div>';
+                return;
+            }
+
+            grid.innerHTML = breeds.map((breed) => {
+                const origBreeds = currentPet === 'dogs' ? dogBreeds : catBreeds;
+                const index = origBreeds.indexOf(breed);
+                const isFavorite = favorites.includes(breed.id);
+                const tags = breed.temperament.split(',').slice(0, 2);
+                
+                return `
+                    <div class="breed-card" onclick="selectBreedFromGrid(${index})">
+                        <img src="${breed.image}" alt="${breed.name}" loading="lazy">
+                        <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite(${typeof breed.id === 'string' ? "'" + breed.id + "'" : breed.id})">
+                            ${isFavorite ? '❤️' : '🤍'}
+                        </button>
+                        <div class="breed-card-content">
+                            <div class="breed-card-title">${breed.name}</div>
+                            <div class="breed-card-origin">📍 ${breed.origin}</div>
+                            <div class="breed-card-stats">
+                                <span>⚡ ${breed.energy || breed.energy_level}/5</span>
+                                <span>💰 ${breed.popularity || 5}/10</span>
+                            </div>
+                            <div class="breed-card-tags">
+                                ${tags.map(tag => `<span class="mini-tag">${tag.trim()}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadBreed() {
+            const select = document.getElementById('breedSelect');
+            const breedIndex = select.value;
+            
+            if (!breedIndex && breedIndex !== 0) return;
+
+            currentBreed = allBreeds[breedIndex];
+            displayBreed(currentBreed);
+            document.getElementById('breedGrid').classList.add('hidden');
+        }
+
+        function loadRandomBreed() {
+            if (allBreeds.length === 0) return;
+            
+            const randomIndex = Math.floor(Math.random() * allBreeds.length);
+            document.getElementById('breedSelect').value = randomIndex;
+            currentBreed = allBreeds[randomIndex];
+            displayBreed(currentBreed);
+            document.getElementById('breedGrid').classList.add('hidden');
+        }
+
+        async function displayBreed(breed) {
+            const display = document.getElementById('breedDisplay');
+            
+            // Show loading state
+            display.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading breed details...</p></div>';
+            
+            // Track viewed breed
+            viewedBreeds.add(breed.id);
+            localStorage.setItem('viewedBreeds', JSON.stringify([...viewedBreeds]));
+            updateStats();
+
+            // Fetch additional images if API is available
+            let additionalImages = [];
+            if (apiOnline && breed.reference_image_id) {
+                additionalImages = await fetchBreedImages(breed.id, currentPet);
+            }
+
+            const isFavorite = favorites.includes(breed.id);
+            const isPetDog = currentPet === 'dogs';
+
+            const characteristics = isPetDog
+                ? [
+                    { label: 'Energy', value: breed.energy || 3 },
+                    { label: 'Trainability', value: breed.trainability || 3 },
+                    { label: 'Family Friendly', value: breed.familyFriendly || 4 },
+                    { label: 'Grooming', value: breed.grooming || 3 },
+                ]
+                : [
+                    { label: 'Affection', value: breed.affection_level || 3 },
+                    { label: 'Energy', value: breed.energy_level || 3 },
+                    { label: 'Intelligence', value: breed.intelligence || 3 },
+                    { label: 'Child Friendly', value: breed.child_friendly || 3 },
+                ];
+
+            const temperamentTags = breed.temperament 
+                ? breed.temperament.split(',').map(t => t.trim()).slice(0, 6)
+                : [];
+
+            // Prepare images
+            const allImages = [breed.image, ...additionalImages].slice(0, 5);
+            const mainImage = allImages[0];
+            const extraImages = allImages.slice(1);
+
+            display.innerHTML = `
+                <div class="breed-display">
+                    <div class="breed-header">
+                        <h2>${breed.name}</h2>
+                        <p class="breed-origin">
+                            📍 ${breed.origin || 'Origin Unknown'} 
+                            ${breed.life_span ? `• ⏳ ${breed.life_span}` : ''}
+                            ${breed.weight ? `• ⚖️ ${breed.weight.imperial} lbs` : ''}
+                        </p>
+                        <div class="breed-actions">
+                            <button class="action-icon-btn" onclick="shareBreed('${breed.name}', '${breed.image}')">
+                                📤 Share
+                            </button>
+                            <button class="action-icon-btn" onclick="printBreed()">
+                                🖨️ Print
+                            </button>
+                        </div>
+                        <button class="favorite-btn-large" onclick="toggleFavorite(${typeof breed.id === 'string' ? "'" + breed.id + "'" : breed.id})">
+                            ${isFavorite ? '❤️' : '🤍'}
+                        </button>
+                    </div>
+                    <div class="breed-content">
+                        <div class="breed-images">
+                            <img src="${mainImage}" alt="${breed.name}" class="breed-image main" loading="lazy">
+                            ${extraImages.map(img => `
+                                <img src="${img}" alt="${breed.name}" class="breed-image" loading="lazy">
+                            `).join('')}
+                        </div>
+                        <div class="breed-info">
+                            <div class="info-section">
+                                <h3>📖 About</h3>
+                                <p>${breed.description}</p>
+                                ${breed.bred_for ? `<p><strong>Bred for:</strong> ${breed.bred_for}</p>` : ''}
+                                ${breed.breed_group ? `<p><strong>Group:</strong> ${breed.breed_group}</p>` : ''}
+                            </div>
+                            <div class="info-section">
+                                <h3>📊 Characteristics</h3>
+                                <div class="characteristics">
+                                    ${characteristics.map(char => `
+                                        <div class="characteristic-bar">
+                                            <span class="characteristic-label">${char.label}</span>
+                                            <div class="bar-container">
+                                                <div class="bar-fill" style="width: ${(char.value / 5) * 100}%"></div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            ${temperamentTags.length > 0 ? `
+                                <div class="info-section">
+                                    <h3>😊 Temperament</h3>
+                                    <div class="tags">
+                                        ${temperamentTags.map((tag, i) => `<span class="tag" style="animation-delay: ${i * 0.1}s">${tag}</span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            <div class="info-section">
+                                <h3>🏥 Care Guide</h3>
+                                <div class="care-guide">
+                                    <div class="care-item">
+                                        <div class="care-item-title">🏃 Exercise Needs</div>
+                                        <p>${breed.exerciseNeeds}</p>
+                                    </div>
+                                    <div class="care-item">
+                                        <div class="care-item-title">✂️ Grooming</div>
+                                        <p>${breed.groomingNeeds}</p>
+                                    </div>
+                                    <div class="care-item">
+                                        <div class="care-item-title">🍖 Diet</div>
+                                        <p>${breed.diet}</p>
+                                    </div>
+                                    <div class="care-item">
+                                        <div class="care-item-title">⚠️ Common Health Issues</div>
+                                        <p>${breed.healthIssues}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            display.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function toggleFavorite(breedId) {
+            const index = favorites.indexOf(breedId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast('❤️ Removed from favorites');
+            } else {
+                favorites.push(breedId);
+                showToast('❤️ Added to favorites!');
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateStats();
+            
+            if (currentTab === 'browse') {
+                showBreedGrid();
+                if (currentBreed && currentBreed.id === breedId) {
+                    displayBreed(currentBreed);
+                }
+            } else if (currentTab === 'favorites') {
+                showFavorites();
+            }
+        }
+
+        function showFavorites() {
+            const grid = document.getElementById('breedGrid');
+            grid.classList.remove('hidden');
+            
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const favoriteBreeds = allBreedsData.filter(breed => favorites.includes(breed.id));
+            
+            if (favoriteBreeds.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 60px; color: white; background: rgba(255,255,255,0.1); border-radius: 15px;"><h2 style="font-size: 3em; margin-bottom: 20px;">💔</h2><h3 style="margin-bottom: 10px;">No favorites yet!</h3><p>Click the ❤️ icon on any breed to add them to your favorites</p></div>';
+                return;
+            }
+
+            grid.innerHTML = favoriteBreeds.map((breed) => {
+                const tags = breed.temperament.split(',').slice(0, 2);
+                
+                return `
+                    <div class="breed-card" onclick="viewFavoriteBreed(${typeof breed.id === 'string' ? "'" + breed.id + "'" : breed.id})">
+                        <img src="${breed.image}" alt="${breed.name}" loading="lazy">
+                        <button class="favorite-btn" onclick="event.stopPropagation(); toggleFavorite(${typeof breed.id === 'string' ? "'" + breed.id + "'" : breed.id})">
+                            ❤️
+                        </button>
+                        <div class="breed-card-content">
+                            <div class="breed-card-title">${breed.name}</div>
+                            <div class="breed-card-origin">📍 ${breed.origin}</div>
+                            <div class="breed-card-stats">
+                                <span>⚡ ${breed.energy || breed.energy_level}/5</span>
+                                <span>💰 ${breed.popularity || 5}/10</span>
+                            </div>
+                            <div class="breed-card-tags">
+                                ${tags.map(tag => `<span class="mini-tag">${tag.trim()}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function viewFavoriteBreed(breedId) {
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const breed = allBreedsData.find(b => b.id === breedId);
+            if (breed) {
+                currentBreed = breed;
+                currentPet = typeof breed.id === 'string' && breed.id.startsWith('cat') ? 'cats' : 'dogs';
+                displayBreed(breed);
+                document.getElementById('breedGrid').classList.add('hidden');
+            }
+        }
+
+        function showMatcher() {
+            matcherAnswers = {};
+            const container = document.getElementById('matcherTab');
+            
+            container.innerHTML = `
+                <div class="matcher-container">
+                    <h2 style="text-align: center; color: #667eea; margin-bottom: 10px;">🎯 Find Your Perfect Pet Match</h2>
+                    <p style="text-align: center; color: #666; margin-bottom: 40px;">Answer a few questions to discover which breed suits your lifestyle best!</p>
+                    
+                    <div class="matcher-question">
+                        <h3>1. What's your living situation?</h3>
+                        <div class="matcher-options">
+                            <div class="matcher-option" onclick="selectMatcherOption('living', 'apartment')">🏢 Apartment</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('living', 'house')">🏡 House with yard</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('living', 'farm')">🚜 Farm/Large property</div>
+                        </div>
+                    </div>
+
+                    <div class="matcher-question">
+                        <h3>2. How active are you?</h3>
+                        <div class="matcher-options">
+                            <div class="matcher-option" onclick="selectMatcherOption('activity', 'low')">🛋️ Low - Homebody</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('activity', 'moderate')">🚶 Moderate - Some walks</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('activity', 'high')">🏃 High - Very active</div>
+                        </div>
+                    </div>
+
+                    <div class="matcher-question">
+                        <h3>3. Experience with pets?</h3>
+                        <div class="matcher-options">
+                            <div class="matcher-option" onclick="selectMatcherOption('experience', 'first')">🆕 First time</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('experience', 'some')">📚 Some experience</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('experience', 'expert')">⭐ Expert</div>
+                        </div>
+                    </div>
+
+                    <div class="matcher-question">
+                        <h3>4. Time for grooming?</h3>
+                        <div class="matcher-options">
+                            <div class="matcher-option" onclick="selectMatcherOption('grooming', 'low')">⏱️ Minimal</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('grooming', 'moderate')">🕐 Moderate</div>
+                            <div class="matcher-option" onclick="selectMatcherOption('grooming', 'high')">💇 Don't mind grooming</div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="action-btn compare-btn" onclick="calculateMatches()" style="padding: 15px 50px; font-size: 1.1em;">
+                            ✨ Find My Perfect Match
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatcherOption(question, answer) {
+            matcherAnswers[question] = answer;
+            
+            event.target.closest('.matcher-question').querySelectorAll('.matcher-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        function calculateMatches() {
+            if (Object.keys(matcherAnswers).length < 4) {
+                showToast('⚠️ Please answer all questions!');
+                return;
+            }
+
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const matches = allBreedsData.map(breed => {
+                let score = 0;
+                
+                if (matcherAnswers.living === 'apartment' && breed.size === 'small') score += 25;
+                if (matcherAnswers.living === 'house' && (breed.size === 'medium' || breed.size === 'large')) score += 25;
+                if (matcherAnswers.living === 'farm' && breed.size === 'large') score += 25;
+                
+                const energy = breed.energy || breed.energy_level || 3;
+                if (matcherAnswers.activity === 'low' && energy <= 2) score += 25;
+                if (matcherAnswers.activity === 'moderate' && energy >= 2 && energy <= 4) score += 25;
+                if (matcherAnswers.activity === 'high' && energy >= 4) score += 25;
+                
+                const trainability = breed.trainability || 3;
+                if (matcherAnswers.experience === 'first' && trainability >= 4) score += 25;
+                if (matcherAnswers.experience === 'some') score += 20;
+                if (matcherAnswers.experience === 'expert') score += 25;
+                
+                const grooming = breed.grooming || breed.affection_level || 3;
+                if (matcherAnswers.grooming === 'low' && grooming <= 2) score += 25;
+                if (matcherAnswers.grooming === 'moderate' && grooming >= 2 && grooming <= 4) score += 25;
+                if (matcherAnswers.grooming === 'high') score += 25;
+                
+                return { breed, score };
+            });
+
+            matches.sort((a, b) => b.score - a.score);
+            const topMatches = matches.slice(0, 3);
+
+            const container = document.getElementById('matcherTab');
+            container.innerHTML += `
+                <div class="matcher-results">
+                    <h2 style="text-align: center; color: #667eea; margin: 40px 0 30px;">🎉 Your Top Matches!</h2>
+                    ${topMatches.map((match, index) => `
+                        <div class="match-card" onclick="viewMatchedBreed(${typeof match.breed.id === 'string' ? "'" + match.breed.id + "'" : match.breed.id})">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 0.9em; opacity: 0.9;">#${index + 1} Match</div>
+                                    <h3 style="font-size: 2em; margin: 5px 0;">${match.breed.name}</h3>
+                                    <p style="opacity: 0.9;">📍 ${match.breed.origin}</p>
+                                </div>
+                                <div class="match-score">${match.score}%</div>
+                            </div>
+                            <p style="margin-bottom: 15px;">${match.breed.description.substring(0, 150)}...</p>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                ${match.breed.temperament.split(',').slice(0, 3).map(t => 
+                                    `<span style="background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 15px; font-size: 0.9em;">${t.trim()}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="action-btn random-btn" onclick="showMatcher()">
+                            🔄 Try Again
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.querySelector('.matcher-results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function viewMatchedBreed(breedId) {
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const breed = allBreedsData.find(b => b.id === breedId);
+            if (breed) {
+                currentBreed = breed;
+                currentPet = typeof breed.id === 'string' && breed.id.startsWith('cat') ? 'cats' : 'dogs';
+                switchTab('browse');
+                document.querySelectorAll('.tab-btn')[0].click();
+                displayBreed(breed);
+                document.getElementById('breedGrid').classList.add('hidden');
+            }
+        }
+
+        function showCompareTool() {
+            const container = document.getElementById('compareTab');
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            
+            const options = '<option value="">Select a breed...</option>' + 
+                allBreedsData.map((breed, index) => 
+                    `<option value="${index}">${breed.name}</option>`
+                ).join('');
+            
+            container.innerHTML = `
+                <div class="comparison-selectors">
+                    <div>
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600;">First Breed</label>
+                        <select id="compareSelect1" style="width: 100%;">
+                            ${options}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600;">Second Breed</label>
+                        <select id="compareSelect2" style="width: 100%;">
+                            ${options}
+                        </select>
+                    </div>
+                </div>
+                <button class="action-btn compare-btn" onclick="compareBreeds()" style="width: 100%;">
+                    ⚖️ Compare Breeds
+                </button>
+            `;
+        }
+
+        function compareBreeds() {
+            const index1 = document.getElementById('compareSelect1').value;
+            const index2 = document.getElementById('compareSelect2').value;
+            
+            if (!index1 || !index2) {
+                showToast('⚠️ Please select two breeds to compare!');
+                return;
+            }
+
+            if (index1 === index2) {
+                showToast('⚠️ Please select different breeds!');
+                return;
+            }
+
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const breed1 = allBreedsData[index1];
+            const breed2 = allBreedsData[index2];
+
+            const display = document.getElementById('comparisonDisplay');
+            display.innerHTML = `
+                <div class="comparison-container">
+                    <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">
+                        ${breed1.name} ⚖️ ${breed2.name}
+                    </h2>
+                    <div class="comparison-result">
+                        ${createCompareCard(breed1)}
+                        ${createCompareCard(breed2)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createCompareCard(breed) {
+            const isPetDog = currentPet === 'dogs' || !breed.id.toString().startsWith('cat');
+            const characteristics = isPetDog 
+                ? [
+                    { label: 'Energy', value: breed.energy || 3 },
+                    { label: 'Trainability', value: breed.trainability || 3 },
+                    { label: 'Grooming', value: breed.grooming || 3 },
+                    { label: 'Family Friendly', value: breed.familyFriendly || 4 },
+                ]
+                : [
+                    { label: 'Affection', value: breed.affection_level || 3 },
+                    { label: 'Energy', value: breed.energy_level || 3 },
+                    { label: 'Intelligence', value: breed.intelligence || 3 },
+                    { label: 'Child Friendly', value: breed.child_friendly || 3 },
+                ];
+
+            return `
+                <div class="compare-card">
+                    <img src="${breed.image}" alt="${breed.name}" loading="lazy">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">${breed.name}</h3>
+                    <p style="color: #666; margin-bottom: 15px;">📍 ${breed.origin} • ⏳ ${breed.life_span}</p>
+                    <p style="margin-bottom: 15px; font-size: 0.9em;">${breed.description.substring(0, 120)}...</p>
+                    <div style="margin-top: 20px;">
+                        ${characteristics.map(char => `
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span style="font-weight: 600; font-size: 0.9em;">${char.label}</span>
+                                    <span style="font-weight: bold; color: #667eea;">${char.value}/5</span>
+                                </div>
+                                <div style="background: #e0e0e0; height: 8px; border-radius: 4px;">
+                                    <div style="background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); height: 100%; width: ${(char.value / 5) * 100}%; border-radius: 4px; transition: width 0.8s ease;"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                        <p style="font-size: 0.85em; margin-bottom: 8px;"><strong>🏃 Exercise:</strong> ${breed.exerciseNeeds}</p>
+                        <p style="font-size: 0.85em; margin-bottom: 8px;"><strong>✂️ Grooming:</strong> ${breed.groomingNeeds}</p>
+                        <p style="font-size: 0.85em;"><strong>⚠️ Health:</strong> ${breed.healthIssues}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startQuiz() {
+            currentQuizQuestion = 0;
+            quizScore = 0;
+            showQuizQuestion();
+        }
+
+        function showQuizQuestion() {
+            const quiz = quizQuestions[currentQuizQuestion];
+            const display = document.getElementById('quizDisplay');
+            
+            display.innerHTML = `
+                <div class="quiz-container">
+                    <h2 style="color: #667eea; margin-bottom: 20px;">
+                        🎯 Breed Knowledge Quiz
+                    </h2>
+                    <div style="background: #f8f9fa; padding: 10px 20px; border-radius: 10px; display: inline-block; margin-bottom: 20px;">
+                        Question ${currentQuizQuestion + 1} of ${quizQuestions.length}
+                    </div>
+                    <div class="quiz-question">${quiz.question}</div>
+                    <div class="quiz-options">
+                        ${quiz.options.map((option, index) => `
+                            <button class="quiz-option" onclick="checkAnswer(${index})">
+                                ${option}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div style="margin-top: 30px; color: #666; font-size: 0.9em;">
+                        Current Score: ${quizScore}/${currentQuizQuestion}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer(selected) {
+            const quiz = quizQuestions[currentQuizQuestion];
+            const isCorrect = selected === quiz.correct;
+            
+            if (isCorrect) quizScore++;
+
+            const display = document.getElementById('quizDisplay');
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const breed = allBreedsData.find(b => b.name === quiz.breed);
+
+            display.innerHTML += `
+                <div class="quiz-result">
+                    <h3 style="font-size: 2em; margin-bottom: 15px;">${isCorrect ? '🎉 Correct!' : '❌ Incorrect'}</h3>
+                    <p style="margin: 15px 0; font-size: 1.2em;">The answer is: <strong>${quiz.options[quiz.correct]}</strong></p>
+                    ${breed ? `
+                        <img src="${breed.image}" alt="${breed.name}" style="width: 250px; height: 200px; object-fit: cover; border-radius: 10px; margin: 20px auto; display: block; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                        <button class="action-btn random-btn" onclick="viewBreedFromQuiz(${typeof breed.id === 'string' ? "'" + breed.id + "'" : breed.id})" style="margin: 15px 10px;">
+                            📖 Learn About ${breed.name}
+                        </button>
+                    ` : ''}
+                    <button class="action-btn compare-btn" onclick="${currentQuizQuestion < quizQuestions.length - 1 ? 'nextQuestion()' : 'showQuizResults()'}" style="margin: 15px 10px;">
+                        ${currentQuizQuestion < quizQuestions.length - 1 ? 'Next Question →' : '📊 See Final Results'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function nextQuestion() {
+            currentQuizQuestion++;
+            showQuizQuestion();
+        }
+
+        function showQuizResults() {
+            const display = document.getElementById('quizDisplay');
+            const percentage = (quizScore / quizQuestions.length * 100).toFixed(0);
+            
+            if (parseInt(percentage) > highScore) {
+                highScore = parseInt(percentage);
+                localStorage.setItem('highScore', highScore.toString());
+                updateStats();
+            }
+            
+            display.innerHTML = `
+                <div class="quiz-container">
+                    <h2 style="color: #667eea; margin-bottom: 20px;">🏆 Quiz Complete!</h2>
+                    <div style="font-size: 5em; margin: 30px 0; animation: fadeIn 0.8s ease;">${percentage}%</div>
+                    <p style="font-size: 1.5em; margin-bottom: 15px; font-weight: 600;">
+                        ${quizScore} out of ${quizQuestions.length} correct!
+                    </p>
+                    <p style="color: #666; margin-bottom: 20px; font-size: 1.1em;">
+                        ${percentage >= 80 ? '🌟 Outstanding! You\'re a breed expert!' : 
+                          percentage >= 60 ? '👍 Great job! You know your breeds well!' :
+                          percentage >= 40 ? '📚 Good effort! Keep learning!' :
+                          '🐾 Keep exploring to become a breed expert!'}
+                    </p>
+                    ${parseInt(percentage) > highScore - parseInt(percentage) ? `
+                        <div style="background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); color: #333; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            🎉 NEW HIGH SCORE! 🎉
+                        </div>
+                    ` : ''}
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                        <button class="action-btn random-btn" onclick="startQuiz()">
+                            🔄 Try Again
+                        </button>
+                        <button class="action-btn compare-btn" onclick="shareQuizResult(${percentage})">
+                            📤 Share Result
+                        </button>
+                        <button class="action-btn quiz-btn" onclick="switchTab('browse'); document.querySelectorAll('.tab-btn')[0].click();">
+                            🔍 Explore Breeds
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function viewBreedFromQuiz(breedId) {
+            const allBreedsData = [...dogBreeds, ...catBreeds];
+            const breed = allBreedsData.find(b => b.id === breedId);
+            if (breed) {
+                currentBreed = breed;
+                currentPet = typeof breed.id === 'string' && breed.id.startsWith('cat') ? 'cats' : 'dogs';
+                switchTab('browse');
+                document.querySelectorAll('.tab-btn')[0].click();
+                displayBreed(breed);
+                document.getElementById('breedGrid').classList.add('hidden');
+            }
+        }
+
+        function shareBreed(name, image) {
+            const shareUrl = window.location.href;
+            const shareText = `Check out the ${name} breed! 🐾`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `${name} - Pet Breeds Pro`,
+                    text: shareText,
+                    url: shareUrl
+                }).then(() => {
+                    showToast('✅ Shared successfully!');
+                }).catch(() => {});
+            } else {
+                showShareModal(name, shareUrl, shareText);
+            }
+        }
+
+        function shareQuizResult(score) {
+            const shareText = `I scored ${score}% on the Pet Breeds Quiz! 🎯 Can you beat my score?`;
+            const shareUrl = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Pet Breeds Quiz Result',
+                    text: shareText,
+                    url: shareUrl
+                }).then(() => {
+                    showToast('✅ Shared successfully!');
+                }).catch(() => {});
+            } else {
+                showShareModal('Quiz Result', shareUrl, shareText);
+            }
+        }
+
+        function showShareModal(title, url, text) {
+            const modal = document.createElement('div');
+            modal.className = 'share-modal';
+            modal.innerHTML = `
+                <div class="share-content">
+                    <h2 style="color: #667eea; margin-bottom: 20px;">Share ${title}</h2>
+                    <div class="share-buttons">
+                        <button class="share-btn facebook" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('${url}'), '_blank'); closeShareModal();">
+                            📘 Facebook
+                        </button>
+                        <button class="share-btn twitter" onclick="window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent('${text}') + '&url=' + encodeURIComponent('${url}'), '_blank'); closeShareModal();">
+                            🐦 Twitter
+                        </button>
+                        <button class="share-btn pinterest" onclick="window.open('https://pinterest.com/pin/create/button/?url=' + encodeURIComponent('${url}') + '&description=' + encodeURIComponent('${text}'), '_blank'); closeShareModal();">
+                            📌 Pinterest
+                        </button>
+                        <button class="share-btn copy" onclick="copyToClipboard('${url}'); closeShareModal();">
+                            📋 Copy Link
+                        </button>
+                    </div>
+                    <button class="action-btn random-btn" onclick="closeShareModal()" style="margin-top: 20px;">
+                        Close
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeShareModal();
+            });
+        }
+
+        function closeShareModal() {
+            const modal = document.querySelector('.share-modal');
+            if (modal) modal.remove();
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('📋 Link copied to clipboard!');
+            });
+        }
+
+        function printBreed() {
+            window.print();
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('favCount').textContent = favorites.length;
+            document.getElementById('viewCount').textContent = viewedBreeds.size;
+            document.getElementById('highScore').textContent = highScore + '%';
+        }
+
+        // ==================== START APP ====================
+        init();
+    </script>
+</body>
+</html>
